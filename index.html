@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Reader · 专注阅读转换器 V1.1</title>
+<meta name="description" content="在浏览器本地把 EPUB / PDF 转成随机加粗的专注阅读版，可导出 EPUB 或带文字层的 PDF。不上传文档，不使用付费 AI API。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">F</span>
+    <div><h1>Focus Reader</h1><p>个人专注阅读 · EPUB / PDF 转换器 <span class="ver">V1.1</span></p></div>
+  </div>
+  <p class="privacy">本地处理 · 不上传书籍 · 无须注册</p>
+</header>
+
+<main>
+  <section class="panel import-panel">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入 EPUB 或 PDF 文件">
+      <p class="dz-title">拖入 EPUB 或 PDF，或点击选择文件</p>
+      <p class="dz-sub">中文书、英文书、中英混合、双栏论文均可。文件只在你的浏览器里处理。</p>
+      <input id="fileInput" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf" hidden>
+    </div>
+    <div id="docInfo" class="doc-info" hidden></div>
+    <div id="warnings" class="warnings" hidden></div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <progress id="progress" max="1" value="0" hidden></progress>
+  </section>
+
+  <section class="panel controls" aria-label="转换参数">
+    <h2>加粗方式</h2>
+    <div class="row">
+      <label>模式
+        <select id="mode">
+          <option value="mixed" selected>中文随机 + 英文单词前缀</option>
+          <option value="random">随机字符加粗（中英文）</option>
+          <option value="prefix">英文单词前缀加粗</option>
+        </select>
+      </label>
+      <label>加粗间隔（字）<span class="pair">
+        <input id="intervalMin" type="number" min="1" max="30" value="3"> –
+        <input id="intervalMax" type="number" min="1" max="40" value="6"></span>
+      </label>
+      <label>连续加粗长度（字）<span class="pair">
+        <input id="boldMin" type="number" min="1" max="10" value="1"> –
+        <input id="boldMax" type="number" min="1" max="12" value="3"></span>
+      </label>
+      <label>英文前缀比例 <span id="prefixRatioVal">40%</span>
+        <input id="prefixRatio" type="range" min="15" max="70" value="40">
+      </label>
+      <button id="reshuffle" type="button" class="ghost">换一组随机</button>
+    </div>
+
+    <h2>导出排版</h2>
+    <div class="row">
+      <label>导出格式
+        <select id="exportFormat">
+          <option value="pdf" selected>PDF（带可选中文字层）</option>
+          <option value="epub">EPUB</option>
+        </select>
+      </label>
+      <label>纸张
+        <select id="paper">
+          <option value="A4" selected>A4</option><option value="A5">A5</option>
+          <option value="B5">B5</option><option value="Letter">Letter</option>
+        </select>
+      </label>
+      <label>字号（pt）<input id="fontSize" type="number" min="8" max="20" step="0.5" value="11"></label>
+      <label>行距<input id="lineHeight" type="number" min="1.1" max="2.6" step="0.05" value="1.7"></label>
+      <label>页边距（mm）<input id="marginMm" type="number" min="8" max="45" step="1" value="20"></label>
+      <label class="check"><input id="showPageMarkers" type="checkbox" checked> 保留原页码标记</label>
+      <label class="check"><input id="indent" type="checkbox" checked> 段首缩进</label>
+    </div>
+    <p class="hint">导出的 PDF 内嵌中文字体子集，文字可选中、可搜索，可在 Zotero 中高亮与批注。首次导出 PDF 需联网载入中文字体（约 33 MB，之后由浏览器缓存）；你的文档本身不会被上传。</p>
+    <div class="row actions">
+      <button id="exportBtn" type="button" class="primary" disabled>转换并下载</button>
+      <label class="check"><input id="showOriginal" type="checkbox"> 预览原文（对照）</label>
+    </div>
+  </section>
+
+  <section class="panel preview-panel">
+    <h2>实时预览</h2>
+    <div id="preview" class="preview"><p class="empty">导入文件后，这里会显示转换效果。预览与导出使用同一组随机加粗。</p></div>
+  </section>
+
+  <footer>
+    <p>扫描版 PDF（图片型）本版不做 OCR，导入时会明确提示。无法准确提取的图片、表格或字符也会列在上方提示中，不会静默丢弃。</p>
+    <p>开源组件与许可证见仓库 <code>THIRD_PARTY_NOTICES.md</code>。</p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

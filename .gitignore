@@ -1,0 +1,6 @@
+node_modules/
+tests/.cache/
+*.epub
+*.pdf
+!tests/fixtures/*.pdf
+.DS_Store
